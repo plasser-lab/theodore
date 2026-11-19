@@ -5,6 +5,7 @@ from .analyze_tden_soc import AnalyzeTdenSoc
 from .analyze_sden import AnalyzeSden
 from .analyze_NOs import AnalyzeNOs
 from .parse_libwfa import ParseLibwfa
+from .approx_nics import ApproxNICS
 from .plot_vist import PlotVist
 from .nics_prep import NICSPrep
 from .plot_OmFrag import PlotOmFrag
