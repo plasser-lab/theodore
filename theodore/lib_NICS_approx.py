@@ -56,16 +56,13 @@ class len_parser_point:
         self.t = "%s -> %s"%(words[0], words[1])
         self.e1 = float(words[2])
         self.f =  float(words[5])
-        self.x, self.y, self.z = float(words[7]), float(words[8]), float(words[9])
-        self.dx2_dy2 = self.x**2 + self.y**2       
-
-    def get_data(self):
-        outstr = "% 13.13s % 12.8f % 12.8f % 12.8f % 12.8f % 12.8f % 12.8f"%(self.t, self.e1, self.f, self.x, self.y, self.z, self.dx2_dy2)
-        return outstr + '\n'
+        self.x, self.y = float(words[7]), float(words[8])
+        self.dx2_dy2 = self.x**2 + self.y**2
 
 class vel_parser_point:
     
-    def __init__(self, line):
+    def __init__(self, line, transition):
+        self.transition = transition
         self.parse_transitions(line)
 
     def parse_transitions(self, line):
@@ -73,16 +70,18 @@ class vel_parser_point:
         self.t = "%s -> %s"%(words[0], words[1])
         self.e1 = float(words[2])
         self.f = float(words[5])
-        self.x, self.y, self.z = float(words[7]), float(words[8]), float(words[9])
-        self.px2_py2 = (self.x**2 + self.y**2) / (self.e1 / units.energy['eV'])**2
-
-    def get_data_v(self):
-        outstr = "% 13.13s % 12.8f % 12.8f % 12.8f % 12.8f % 12.8f % 12.8f"%(self.t, self.e1, self.f, self.x, self.y, self.z, self.px2_py2)
-        return outstr + '\n'
+        self.x, self.y = float(words[7]), float(words[8])
+        beg = self.t.split()
+        new_beg = beg[0]
+        if f' {new_beg[:3]} -> ' == f'{self.transition[0]} -> ':
+            self.px2_py2 = (self.x**2 + self.y**2) / (self.e1 / units.energy['eV'])**2
+        else:
+            self.px2_py2 = (self.x**2 + self.y**2) / -(self.e1 / units.energy['eV'])**2
 
 class mag_parser_point:
 
-    def __init__(self, line):
+    def __init__(self, line, transition):
+        self.transition = transition
         self.parse_transitions(line)
 
     def parse_transitions(self, line):
@@ -90,11 +89,12 @@ class mag_parser_point:
         self.t = "%s -> %s"%(words[0], words[1])
         self.e1 = float(words[2])
         self.z = float(words[8])
-        self.mz2 = self.z**2 / (self.e1/units.energy['eV'])
-    
-    def get_data_m(self):
-        outstr = "% 13.13s % 12.8f % 12.8f % 12.8f"%(self.t, self.e1, self.z, self.mz2)
-        return outstr + '\n'
+        beg = self.t.split()
+        new_beg = beg[0]
+        if f' {new_beg[:3]} -> ' == f'{self.transition[0]} -> ':
+            self.mz2 = self.z**2 / (self.e1/units.energy['eV'])
+        else:
+            self.mz2 = self.z**2 / -(self.e1/units.energy['eV'])
 
 class parser_orca_approx(base_parser):
 
@@ -106,9 +106,9 @@ class parser_orca_approx(base_parser):
             self.header_m = '  CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS'
             self.transition = (' 0-1', ' 0-3')
         elif self.state >= 1:
-            self.header_l = 'TRANSIENT ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS'
-            self.header_v = 'TRANSIENT ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS'
-            self.header_m = 'TRANSIENT CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS'
+            self.header_l = 'ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS'
+            self.header_v = 'ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS'
+            self.header_m = 'CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS'
             self.transition = (f' {self.state}-1', f' {self.state}-3')
 
         print("Reading orca DIPOLE MOMENTS")
@@ -138,7 +138,7 @@ class parser_orca_approx(base_parser):
                             break
 
                         if any(self.t in line for self.t in self.transition):
-                            self.approx_nics_data_v.append(vel_parser_point(line))
+                            self.approx_nics_data_v.append(vel_parser_point(line, self.transition))
 
                    
                 if self.header_m in line:
@@ -148,5 +148,5 @@ class parser_orca_approx(base_parser):
                         if len(line) < 5 or '----' in line:
                             break
                         if any(self.t in line for self.t in self.transition):
-                            self.approx_nics_data_m.append(mag_parser_point(line))
+                            self.approx_nics_data_m.append(mag_parser_point(line, self.transition))
 
