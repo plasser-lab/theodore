@@ -61,6 +61,7 @@ class write_options_theo(input_options.write_options):
             ('cclib', 'Use external cclib library: Gaussian, GAMESS, ...'),
             ('orca', 'ORCA TDDFT (using a Molden file and cclib)'),
             ('orcaCAS', 'ORCA CAS (using .molden, .densities and .densitiesinfo)'),
+            ('orca_json', 'ORCA 6 TDDFT (JSON file from orca_2json)'),
             ('adf', 'ADF (TDDFT)'),
             ('tddftb', 'DFTB+ - TDDFTB'),
             ('dftmrci', 'DFT/MRCI'),
@@ -135,6 +136,9 @@ class write_options_theo(input_options.write_options):
             self['mo_file'] = 'orca.molden.input'
             self['coor_file'] = ''
             self['coor_format'] = ''
+        elif self['rtype'] == 'orca_json':
+            self['rfile'] = 'orca.json'
+            self['mo_file'] = None
         elif self['rtype'] == 'adf':
             self['rfile'] = 'ams.results/adf.rkf'
             self['mo_file'] = None
