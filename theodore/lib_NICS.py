@@ -218,7 +218,7 @@ class NICS_point:
                 stick = scale * 0.1
                 rad = max(scale * 0.03 * abs(evmu)**.5, 0.5 * stick)
                 if abs(evmu) >= lab_min:
-                    self.plot_quad_comp(self.orig, vec, rad, stick, evmu)
+                    self.plot_quad_comp(self.orig, vec, rad, stick, -evmu)
                 else:
                     self.plot_quad_comp(self.orig, vec, rad, stick)
                 #self.plot_quad_cone(fac, self.orig, coor[:, mu], 0.5 * fac)
