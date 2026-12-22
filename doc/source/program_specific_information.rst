@@ -321,8 +321,7 @@ No Molden file, no ``orca.cis`` file and no cclib are needed, so the interface d
   rtype='orca_json'
   rfile='job.json'
 
-Singlet and triplet roots are read in the order in which they are stored in the file.
-For RPA, the X amplitudes are used (as for ``orca.cis``).
+The roots are read in the order in which they are stored in the file.
 Orbitals (NTOs) can only be exported if a Molden file is also given via ``mo_file`` (``orca_2mkl job -molden``); otherwise ``jmol_orbitals`` and ``molden_orbitals`` are switched off.
 The interface was checked with an ORCA 6.1.1 TDA job (restricted singlets). For other jobs, ``orca_2json`` of ORCA 6.1.1 does not write usable amplitudes: for RPA, X+Y and X-Y of each root are stored as two roots with the same ``IRoot`` (TheoDORE stops with an error), triplet roots are not written, and for unrestricted jobs ``orca_2json`` fails. Use the Molden/``orca.cis`` route for these jobs.
 

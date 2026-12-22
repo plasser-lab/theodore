@@ -113,7 +113,8 @@ class file_parser_orca_json(file_parser.file_parser_base):
     Read the CIS/TDA/TDDFT amplitudes from an orca_2json file.
     The excitation vectors are read from the blocks that contain a list of
     roots ("SingletRoots", "TripletRoots", ...) together with the orbital
-    window "OrbWin". For RPA the X amplitudes are used (as for orca.cis).
+    window "OrbWin". RPA files of orca_2json (ORCA 6.1) are not supported,
+    see collect_roots.
     """
     mult_dict = {'Singlet': 1, 'Triplet': 3}
 
