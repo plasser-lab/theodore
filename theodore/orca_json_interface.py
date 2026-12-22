@@ -182,6 +182,11 @@ class file_parser_orca_json(file_parser.file_parser_base):
                 if not rkey.endswith('Roots') or not isinstance(rlist, list):
                     continue
                 mult = self.mult_dict.get(rkey[:-5], mol.get('Multiplicity', 1))
+                # orca_2json (ORCA 6.1) writes X+Y and X-Y of each RPA root as two roots with the same IRoot
+                iroots = [root['IRoot'] for root in rlist if isinstance(root, dict) and 'IRoot' in root]
+                if len(set(iroots)) < len(iroots):
+                    raise error_handler.MsgError("Repeated IRoot in %s/%s: orca_2json stores X+Y and X-Y of RPA roots as separate roots.\n"%(key, rkey)
+                        + "  Use the Molden/orca.cis route (rtype='orca') for RPA jobs.")
                 for root in rlist:
                     if isinstance(root, dict) and 'Xia' in root:
                         roots.append((mult, block['OrbWin'], root))
