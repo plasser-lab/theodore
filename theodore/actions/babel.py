@@ -36,7 +36,7 @@ class Babel(Action):
         theo_header.print_header(__class__._colt_description)
 
         if intype in lib_struc.veloc_types: # special treatment of velocities
-            veloc = struc_linalg.veloc()
+            veloc = lib_struc.veloc()
             veloc.read_file(file_path=infile, file_type=intype)
             veloc.write_veloc(file_path=outfile,file_type=outtype)
         else:

@@ -153,7 +153,7 @@ class cube_file:
 
         dot = sum( abs(val * other.vals[ival])**pow for ival, val in enumerate(self.vals)) * self.V
         if lvprt >= 1:
-            print("Computing dot product (power: %.3f) between %s and %s"%(powe, self.fname, other.fname))
+            print("Computing dot product (power: %.3f) between %s and %s"%(pow, self.fname, other.fname))
             print("Dot: % .6f"%dot)
 
         return dot
